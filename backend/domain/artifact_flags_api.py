@@ -6,7 +6,7 @@ from core.db import transaction
 from core.records import scan
 from domain import artifact_flags_service as service
 from domain.artifact_flags_model import artifact_flags
-from domain.artifact_flags_schemas import Decompose, ClassifyPulse
+from domain.artifact_flags_schemas import Decompose, ClassifyPulse, ReplayFlag
 
 router = APIRouter()
 
@@ -31,4 +31,13 @@ def classify_pulse(data: ClassifyPulse, user=Depends(actor)):
     with transaction() as conn:
         output = service.classify_pulse(conn, user, data)
         record(conn, user, 'artifact_flags.classify_pulse')
+        return output
+
+
+@router.post('/artifact_flags/replay-judgement')
+def replay_judgement(data: ReplayFlag, user=Depends(actor)):
+    allow(user, ('reviewer',))
+    with transaction() as conn:
+        output = service.replay_judgement(conn, user, data)
+        record(conn, user, 'artifact_flags.replay_judgement')
         return output

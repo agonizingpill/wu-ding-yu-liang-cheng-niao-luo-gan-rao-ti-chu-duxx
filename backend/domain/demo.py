@@ -307,3 +307,12 @@ FIXTURES = [
   'n_windows': 10,
   'omitted': 0}]),
 ]
+
+# 给种子签条补全按签条重放所需的原样本快照（同秤架除目标窗外的已登记窗）
+_weight_windows = next(rows for table, rows in FIXTURES if table.name == 'weight_windows')
+_pulse = next(rows for table, rows in FIXTURES if table.name == 'artifact_flags')[0]
+_pulse.update(
+    target_code=_pulse['window_code'],
+    baseline_codes=[row['code'] for row in _weight_windows if row['code'] != _pulse['window_code']],
+    replay_status='已重放',
+)

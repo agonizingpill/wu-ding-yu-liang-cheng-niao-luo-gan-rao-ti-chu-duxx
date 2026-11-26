@@ -11,4 +11,10 @@ class ClassifyPulse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
     token: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+    window_code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
     action: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+
+
+class ReplayFlag(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]

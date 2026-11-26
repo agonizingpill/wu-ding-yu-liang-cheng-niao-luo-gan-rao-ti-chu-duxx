@@ -53,10 +53,20 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 |---|---|---|
 | 屋顶气象架位 | `/roof_gauges` /roof_gauges/tare-scale | `frontend/src/pages/roof_gauges.js` |
 | 三轴脉冲原始窗 | `/weight_windows` /weight_windows/note-window，/weight_windows/protect-window | `frontend/src/pages/weight_windows.js` |
-| 鸟落脉冲复核 | `/artifact_flags` /artifact_flags/decompose，/artifact_flags/classify-pulse | `frontend/src/pages/artifact_flags.js` |
+| 鸟落脉冲复核 | `/artifact_flags` /artifact_flags/decompose，/artifact_flags/classify-pulse，/artifact_flags/replay-judgement | `frontend/src/pages/artifact_flags.js` |
 | 有效雨列签发 | `/rain_series` /rain_series/publish-rain | `frontend/src/pages/rain_series.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 FastICA + 分位残差。标准化三路基线后用 FastICA 分解，取分量最大绝对值。末 12 条保留作 0.95 判别门槛。
+
+### 按签条重放判分
+
+学校隔月抽查，签条上的分析号（Redis 计算任务，24 小时过期）通常已失效。
+
+- 签认时签条冻结判分材料：目标窗号 `target_code` 与基线窗号清单 `baseline_codes`（含末 12 个留作定阈值的窗），重放只依赖这些原样本，不依赖仍在线的分析号。
+- `POST /artifact_flags/replay-judgement` 用签条冻结的三路读数、训练窗与定阈值窗重算分数与阈值，并与签条所载值核对（`matches_ticket`）；后续补录观测窗或升级算法都不会改写签条上的原分数与阈值。
+- 签认受理后中断的恢复：`classify-pulse` 现要求带 `window_code`。分析号过期时按当时口径就地重算；同一分析号重试返回原签条，不新增签条。
+- 重放时原样本缺失或基线不足 30 窗则退回（`replay_status=材料退回`），目标观测窗置为「待复核」；补录材料后再次重放成功，窗恢复签条所载处置。
+- 缺原样本快照的旧签条标记为「无法重放」，不改动观测窗。
 
 设备读数为模拟信号。没有气象站外部传感器连接。
 

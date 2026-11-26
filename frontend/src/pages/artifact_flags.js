@@ -31,6 +31,10 @@
     {
       "name": "token",
       "label": "分析号"
+    },
+    {
+      "name": "replay_status",
+      "label": "重放状态"
     }
   ],
   "layout": "split",
@@ -73,17 +77,41 @@
           "initial": ""
         },
         {
+          "name": "window_code",
+          "label": "观测窗号",
+          "kind": "text",
+          "initial": "W-PULSE"
+        },
+        {
           "name": "action",
           "label": "建议动作",
           "kind": "text",
           "initial": "排除"
         }
       ],
-      "help": "决策只改变是否纳入雨列。原始读数始终留存。",
+      "help": "决策只改变是否纳入雨列。原始读数始终留存。分析号过期时按签条材料就地重算，中断重试不新增签条。",
       "roles": [
         "reviewer"
       ],
       "success": "已写入"
+    },
+    {
+      "name": "replay_judgement",
+      "label": "按签条重放判分",
+      "path": "/artifact_flags/replay-judgement",
+      "fields": [
+        {
+          "name": "code",
+          "label": "签条编号",
+          "kind": "text",
+          "initial": "PULSE-0"
+        }
+      ],
+      "help": "用签条冻结的三路读数、训练窗与定阈值窗重算，核对分数与阈值；材料不全则退回，观测窗仍待复核。",
+      "roles": [
+        "reviewer"
+      ],
+      "success": "已重放"
     }
   ]
 };
